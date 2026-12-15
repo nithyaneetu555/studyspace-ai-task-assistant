@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Student Task Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background:
+          radial-gradient(ellipse at 12% 0%, rgba(224, 231, 255, 0.62), transparent 34rem),
+          #f8fafc;
+      }
+
+      input,
+      textarea {
+        color-scheme: light;
+      }
+
+      .spinner {
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-slate-900 antialiased">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <header class="mb-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200">
+            <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 3.75h6.5L19 8.25v11A1.75 1.75 0 0 1 17.25 21h-9.5A1.75 1.75 0 0 1 6 19.25v-13.5A2 2 0 0 1 8 3.75Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 4v5h5M9 13h6M9 16.5h6" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold tracking-tight text-slate-900">Studyspace</p>
+            <p class="text-xs font-medium text-slate-500">Student Task Assistant</p>
+          </div>
+        </div>
+        <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-2 text-xs font-medium text-slate-600 shadow-sm sm:flex">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Your plans, in one place
+        </div>
+      </header>
+
+      <section class="mb-8">
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Plan with purpose</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Make your next move a clear one.</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+          Turn a big assignment into manageable steps, then track your progress as you go.
+        </p>
+      </section>
+
+      <div id="errorBanner" class="mb-6 hidden rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert" aria-live="polite"></div>
+
+      <main class="grid items-start gap-6 lg:grid-cols-[minmax(300px,0.82fr)_minmax(0,1.18fr)]">
+        <div class="space-y-6">
+          <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-5">
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">New study plan</p>
+              <h2 class="mt-1 text-xl font-bold tracking-tight text-slate-900">What are you working on?</h2>
+              <p class="mt-1 text-sm text-slate-500">Add a few details and AI will map out your next steps.</p>
+            </div>
+
+            <form id="taskForm" class="space-y-4">
+              <div>
+                <label for="taskTitle" class="mb-1.5 block text-sm font-semibold text-slate-700">Task title <span class="text-rose-500">*</span></label>
+                <input id="taskTitle" name="task_title" type="text" required maxlength="200" placeholder="e.g. Prepare for biology midterm" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100">
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="course" class="mb-1.5 block text-sm font-semibold text-slate-700">Course / subject</label>
+                  <input id="course" name="course_or_subject" type="text" maxlength="120" placeholder="e.g. Biology 101" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100">
+                </div>
+                <div>
+                  <label for="deadline" class="mb-1.5 block text-sm font-semibold text-slate-700">Deadline</label>
+                  <input id="deadline" name="deadline" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100">
+                </div>
+              </div>
+
+              <div>
+                <label for="availableHours" class="mb-1.5 block text-sm font-semibold text-slate-700">Available hours per day</label>
+                <input id="availableHours" name="available_hours_per_day" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 2" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100">
+              </div>
+
+              <div>
+                <label for="notes" class="mb-1.5 block text-sm font-semibold text-slate-700">Notes <span class="font-normal text-slate-400">(optional)</span></label>
+                <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Topics to focus on, materials to review, or anything else that helps..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"></textarea>
+              </div>
+
+              <button id="generateButton" type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-indigo-200 transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-70">
+                <svg id="generateIcon" aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l1 2.5 2.5 1-2.5 1L19 23l-1-2.5-2.5-1 2.5-1L19 16Z" />
+                </svg>
+                <svg id="loadingSpinner" aria-hidden="true" class="spinner hidden h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-90" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"></path>
+                </svg>
+                <span id="generateLabel">Generate AI Study Plan</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold tracking-tight text-slate-900">Saved plans</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Pick up where you left off.</p>
+              </div>
+              <span id="planCount" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">0 plans</span>
+            </div>
+            <div id="savedPlans" class="space-y-2" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="min-h-[520px] rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+          <div id="emptyState" class="flex min-h-[470px] flex-col items-center justify-center px-4 text-center">
+            <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-50 text-indigo-500">
+              <svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 3.75h6.5L19 8.25v11A1.75 1.75 0 0 1 17.25 21h-9.5A1.75 1.75 0 0 1 6 19.25v-13.5A2 2 0 0 1 8 3.75Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 4v5h5M9 13h6M9 16.5h3" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Your plan will appear here</h2>
+            <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Describe a task to get a personalized breakdown, or choose one of your saved plans.</p>
+          </div>
+
+          <div id="activePlan" class="hidden">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <div class="mb-3 flex flex-wrap items-center gap-2">
+                  <span id="priorityBadge" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1"></span>
+                  <span id="planSubject" class="text-xs font-medium text-slate-500"></span>
+                </div>
+                <h2 id="planTitle" class="break-words text-2xl font-bold tracking-tight text-slate-950"></h2>
+                <p id="planDeadline" class="mt-2 text-sm text-slate-500"></p>
+              </div>
+              <button id="deleteButton" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-100 disabled:cursor-not-allowed disabled:opacity-60" aria-label="Delete this plan">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
+                </svg>
+                Delete
+              </button>
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 sm:p-5">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">Why this priority?</p>
+              <p id="priorityReason" class="mt-2 text-sm leading-6 text-slate-700"></p>
+            </div>
+
+            <div class="mt-6 flex items-end justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Estimated total</p>
+                <p id="totalTime" class="mt-1 text-2xl font-bold tracking-tight text-slate-900"></p>
+              </div>
+              <p id="progressLabel" class="text-right text-xs font-semibold text-slate-500"></p>
+            </div>
+            <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Task progress" aria-valuemin="0" aria-valuemax="100">
+              <div id="progressBar" class="h-full rounded-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="mt-8">
+              <div class="mb-3 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Your study steps</h3>
+                <span id="stepCount" class="text-xs font-medium text-slate-500"></span>
+              </div>
+              <div id="subtaskList" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const elements = {
+        activePlan: document.getElementById("activePlan"),
+        deadline: document.getElementById("planDeadline"),
+        deleteButton: document.getElementById("deleteButton"),
+        emptyState: document.getElementById("emptyState"),
+        errorBanner: document.getElementById("errorBanner"),
+        form: document.getElementById("taskForm"),
+        generateButton: document.getElementById("generateButton"),
+        generateIcon: document.getElementById("generateIcon"),
+        generateLabel: document.getElementById("generateLabel"),
+        loadingSpinner: document.getElementById("loadingSpinner"),
+        planCount: document.getElementById("planCount"),
+        planSubject: document.getElementById("planSubject"),
+        planTitle: document.getElementById("planTitle"),
+        priorityBadge: document.getElementById("priorityBadge"),
+        priorityReason: document.getElementById("priorityReason"),
+        progressBar: document.getElementById("progressBar"),
+        progressLabel: document.getElementById("progressLabel"),
+        savedPlans: document.getElementById("savedPlans"),
+        stepCount: document.getElementById("stepCount"),
+        subtaskList: document.getElementById("subtaskList"),
+        totalTime: document.getElementById("totalTime"),
+      };
+
+      let activePlan = null;
+      let savedPlans = [];
+
+      async function requestJson(url, options = {}) {
+        const response = await fetch(url, options);
+        const responseText = await response.text();
+        let body = null;
+        if (responseText) {
+          try {
+            body = JSON.parse(responseText);
+          } catch {
+            if (response.ok) {
+              throw new Error("The server returned an invalid response. Please try again.");
+            }
+            body = { detail: responseText };
+          }
+        }
+
+        if (!response.ok) {
+          const detail = body && typeof body.detail === "string" ? body.detail : `Request failed (${response.status}). Please try again.`;
+          throw new Error(detail);
+        }
+        return body;
+      }
+
+      function showError(message) {
+        elements.errorBanner.textContent = message;
+        elements.errorBanner.classList.remove("hidden");
+      }
+
+      function clearError() {
+        elements.errorBanner.textContent = "";
+        elements.errorBanner.classList.add("hidden");
+      }
+
+      function setGenerating(isGenerating) {
+        elements.generateButton.disabled = isGenerating;
+        elements.generateIcon.classList.toggle("hidden", isGenerating);
+        elements.loadingSpinner.classList.toggle("hidden", !isGenerating);
+        elements.generateLabel.textContent = isGenerating ? "Building your plan..." : "Generate AI Study Plan";
+      }
+
+      function formatMinutes(minutes) {
+        if (minutes < 60) return `${minutes} min`;
+        const hours = Math.floor(minutes / 60);
+        const remainder = minutes % 60;
+        return remainder ? `${hours} hr ${remainder} min` : `${hours} hr`;
+      }
+
+      function formatDeadline(deadline) {
+        if (!deadline) return "No deadline set";
+        const date = new Date(`${deadline}T00:00:00`);
+        return Number.isNaN(date.getTime())
+          ? `Deadline: ${deadline}`
+          : `Due ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(date)}`;
+      }
+
+      function priorityClasses(priority) {
+        if (priority === "High") return "bg-rose-50 text-rose-700 ring-rose-200";
+        if (priority === "Medium") return "bg-amber-50 text-amber-700 ring-amber-200";
+        if (priority === "Low") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
+        return "bg-slate-100 text-slate-700 ring-slate-200";
+      }
+
+      function renderPlan() {
+        const plan = activePlan;
+        elements.emptyState.classList.toggle("hidden", Boolean(plan));
+        elements.activePlan.classList.toggle("hidden", !plan);
+        if (!plan) return;
+
+        elements.planTitle.textContent = plan.task_title;
+        elements.planSubject.textContent = plan.course_or_subject || "Independent study";
+        elements.deadline.textContent = formatDeadline(plan.deadline);
+        elements.priorityReason.textContent = plan.priority_reason;
+        elements.totalTime.textContent = formatMinutes(plan.estimated_total_minutes);
+        elements.priorityBadge.textContent = `${plan.priority} priority`;
+        elements.priorityBadge.className = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${priorityClasses(plan.priority)}`;
+
+        const completed = plan.subtasks.filter((subtask) => subtask.completed).length;
+        const total = plan.subtasks.length;
+        const percentage = total ? Math.round((completed / total) * 100) : 0;
+        elements.progressBar.style.width = `${percentage}%`;
+        elements.progressBar.parentElement.setAttribute("aria-valuenow", String(percentage));
+        elements.progressLabel.textContent = `${percentage}% complete`;
+        elements.stepCount.textContent = `${completed} of ${total} complete`;
+
+        const rows = plan.subtasks.map((subtask) => {
+          const row = document.createElement("label");
+          row.className = "group flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-indigo-200 hover:bg-indigo-50/30";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(subtask.completed);
+          checkbox.className = "mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-200";
+          checkbox.setAttribute("aria-label", `Mark ${subtask.title} ${checkbox.checked ? "incomplete" : "complete"}`);
+          checkbox.addEventListener("change", () => toggleSubtask(subtask.step_order, checkbox));
+
+          const content = document.createElement("span");
+          content.className = "flex min-w-0 flex-1 items-start justify-between gap-3";
+          const title = document.createElement("span");
+          title.className = `text-sm font-semibold leading-6 ${subtask.completed ? "text-slate-400 line-through" : "text-slate-800"}`;
+          title.textContent = subtask.title;
+          const duration = document.createElement("span");
+          duration.className = "shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500";
+          duration.textContent = formatMinutes(subtask.estimated_minutes);
+
+          content.append(title, duration);
+          row.append(checkbox, content);
+          return row;
+        });
+        elements.subtaskList.replaceChildren(...rows);
+      }
+
+      function renderSavedPlans() {
+        elements.planCount.textContent = `${savedPlans.length} ${savedPlans.length === 1 ? "plan" : "plans"}`;
+        if (savedPlans.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "rounded-xl bg-slate-50 px-3 py-4 text-center text-sm text-slate-500";
+          empty.textContent = "Your saved plans will show up here.";
+          elements.savedPlans.replaceChildren(empty);
+          return;
+        }
+
+        const buttons = savedPlans.map((plan) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          const isActive = activePlan && activePlan.id === plan.id;
+          button.className = `block w-full rounded-2xl border p-3 text-left transition focus:outline-none focus:ring-4 focus:ring-indigo-100 ${
+            isActive ? "border-indigo-200 bg-indigo-50/70" : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
+          }`;
+          button.setAttribute("aria-current", isActive ? "true" : "false");
+
+          const title = document.createElement("span");
+          title.className = "block truncate text-sm font-semibold text-slate-800";
+          title.textContent = plan.task_title;
+          const meta = document.createElement("span");
+          meta.className = "mt-1 flex items-center justify-between gap-2 text-xs text-slate-500";
+          const subject = document.createElement("span");
+          subject.className = "truncate";
+          subject.textContent = plan.course_or_subject || "Independent study";
+          const priority = document.createElement("span");
+          priority.className = "shrink-0 font-semibold";
+          priority.textContent = plan.priority;
+          meta.append(subject, priority);
+          button.append(title, meta);
+          button.addEventListener("click", () => {
+            activePlan = plan;
+            clearError();
+            renderPlan();
+            renderSavedPlans();
+          });
+          return button;
+        });
+        elements.savedPlans.replaceChildren(...buttons);
+      }
+
+      async function loadPlans() {
+        const plans = await requestJson("/api/tasks");
+        savedPlans = plans;
+        if (activePlan) {
+          activePlan = plans.find((plan) => plan.id === activePlan.id) || null;
+        }
+        if (!activePlan && plans.length > 0) activePlan = plans[0];
+        renderPlan();
+        renderSavedPlans();
+      }
+
+      async function toggleSubtask(stepOrder, checkbox) {
+        if (!activePlan) return;
+        checkbox.disabled = true;
+        try {
+          activePlan = await requestJson(
+            `/api/tasks/${activePlan.id}/subtasks/${stepOrder}/toggle`,
+            { method: "PATCH" },
+          );
+          await loadPlans();
+        } catch (error) {
+          showError(error.message || "Could not update this subtask. Please try again.");
+          renderPlan();
+        }
+      }
+
+      elements.form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError();
+        setGenerating(true);
+
+        const formData = new FormData(elements.form);
+        const hours = formData.get("available_hours_per_day");
+        const task = {
+          task_title: String(formData.get("task_title") || "").trim(),
+          course_or_subject: String(formData.get("course_or_subject") || "").trim() || null,
+          deadline: String(formData.get("deadline") || "") || null,
+          available_hours_per_day: hours === "" ? null : Number(hours),
+          notes: String(formData.get("notes") || "").trim() || null,
+        };
+
+        try {
+          activePlan = await requestJson("/api/tasks/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(task),
+          });
+          renderPlan();
+          renderSavedPlans();
+          await loadPlans();
+        } catch (error) {
+          showError(error.message || "Could not generate a study plan. Please try again.");
+        } finally {
+          setGenerating(false);
+        }
+      });
+
+      elements.deleteButton.addEventListener("click", async () => {
+        if (!activePlan || !window.confirm(`Delete "${activePlan.task_title}"? This cannot be undone.`)) return;
+        const deletedPlanId = activePlan.id;
+        elements.deleteButton.disabled = true;
+        clearError();
+        try {
+          await requestJson(`/api/tasks/${deletedPlanId}`, { method: "DELETE" });
+          activePlan = null;
+          await loadPlans();
+        } catch (error) {
+          showError(error.message || "Could not delete this plan. Please try again.");
+        } finally {
+          elements.deleteButton.disabled = false;
+        }
+      });
+
+      loadPlans().catch((error) => {
+        showError(error.message || "Could not load saved plans. Please refresh and try again.");
+      });
+    </script>
+  </body>
+</html>
